@@ -132,7 +132,7 @@ final class FanModel: ObservableObject {
         mkdir -p /Library/PrivilegedHelperTools '\(SharedPaths.dir.path)' && \
         chmod 777 '\(SharedPaths.dir.path)' && \
         launchctl bootout system/\(SharedPaths.daemonLabel) 2>/dev/null; sleep 1; \
-        cp '\(bin)' \(SharedPaths.helperPath) && chown root:wheel \(SharedPaths.helperPath) && chmod 755 \(SharedPaths.helperPath) && \
+        cp '\(bin)' \(SharedPaths.helperPath) && chown root:wheel \(SharedPaths.helperPath) && chmod 755 \(SharedPaths.helperPath) && xattr -c \(SharedPaths.helperPath) && \
         cp '\(plist)' \(SharedPaths.plistPath) && chown root:wheel \(SharedPaths.plistPath) && chmod 644 \(SharedPaths.plistPath) && \
         launchctl bootstrap system \(SharedPaths.plistPath)
         """)

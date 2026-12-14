@@ -31,6 +31,7 @@ echo "let buildID = \"$(date +%Y%m%d%H%M%S)\"" > Shared/BuildInfo.swift
 
 echo "→ помощник fancontrold"
 swiftc -O Shared/*.swift Daemon/main.swift -framework IOKit \
+  -target arm64-apple-macos13 \
   -o "$APP/Contents/Resources/fancontrold"
 
 echo "→ приложение FanControl"
