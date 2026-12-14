@@ -145,7 +145,7 @@ final class SMC {
     }
 }
 
-struct Fan { let index: Int; let minRPM: Double; let maxRPM: Double }
+struct Fan { let index: Int; let minRPM: Double; let maxRPM: Double; let modeKey: String }
 
 final class Thermal {
     let smc: SMC
@@ -166,7 +166,8 @@ final class Thermal {
         fans = (0..<count).map { i in
             Fan(index: i,
                 minRPM: (try? smc.readNumber("F\(i)Mn")) ?? 0,
-                maxRPM: (try? smc.readNumber("F\(i)Mx")) ?? 6000)
+                maxRPM: (try? smc.readNumber("F\(i)Mx")) ?? 6000,
+                modeKey: (try? smc.keyInfo("F\(i)Md")) != nil ? "F\(i)Md" : "F\(i)md")
         }
     }
 
@@ -178,7 +179,7 @@ final class Thermal {
     func currentRPM(_ fan: Fan) -> Double { (try? smc.readNumber("F\(fan.index)Ac")) ?? 0 }
 
     func setManual(_ fan: Fan, rpm: Double) throws {
-        let mode = "F\(fan.index)Md"
+        let mode = fan.modeKey
         if (try? smc.write(mode, [1])) == nil {
 
             try? smc.write("Ftst", [1])
@@ -193,7 +194,7 @@ final class Thermal {
     }
 
     func setAuto(_ fan: Fan) {
-        try? smc.write("F\(fan.index)Md", [0])
+        try? smc.write(fan.modeKey, [0])
     }
 
     func releaseAll() {

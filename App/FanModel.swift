@@ -133,8 +133,9 @@ final class FanModel: ObservableObject {
         chmod 777 '\(SharedPaths.dir.path)' && \
         launchctl bootout system/\(SharedPaths.daemonLabel) 2>/dev/null; sleep 1; \
         cp '\(bin)' \(SharedPaths.helperPath) && chown root:wheel \(SharedPaths.helperPath) && chmod 755 \(SharedPaths.helperPath) && xattr -c \(SharedPaths.helperPath) && \
-        cp '\(plist)' \(SharedPaths.plistPath) && chown root:wheel \(SharedPaths.plistPath) && chmod 644 \(SharedPaths.plistPath) && \
-        launchctl bootstrap system \(SharedPaths.plistPath)
+        cp '\(plist)' \(SharedPaths.plistPath) && chown root:wheel \(SharedPaths.plistPath) && chmod 644 \(SharedPaths.plistPath) && xattr -c \(SharedPaths.plistPath) && \
+        launchctl enable system/\(SharedPaths.daemonLabel) && \
+        { n=0; until launchctl bootstrap system \(SharedPaths.plistPath); do n=$((n+1)); [ $n -lt 15 ] || exit 1; sleep 1; done; }
         """)
     }
 
