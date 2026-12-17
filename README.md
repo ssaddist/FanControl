@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="#english"><b>🇬🇧 English</b></a>
+  <a href="#english"><b>English</b></a>
   &nbsp;·&nbsp;
-  <a href="#russian"><b>🇷🇺 Русский</b></a>
+  <a href="#russian"><b>Русский</b></a>
 </p>
 
 <p align="center">
@@ -40,7 +40,8 @@ The app isn't signed with an Apple developer certificate, so macOS warns you on 
   - **Max** — the fans run at full speed all the time.
 - **Turn-on threshold** (50–95 °C) and **fan speed** in Auto mode are set with two sliders.
 - **Settings window** (Settings button at the bottom):
-  - window transparency and Liquid Glass amount (macOS 26 and later);
+  - window transparency and, on macOS 26 and later, Liquid Glass strength;
+  - helper status, with buttons to install or remove it;
   - interface language — English (default) or Russian.
 - **No flapping:** the temperature is smoothed over 10 seconds, and once the fans turn on they run for at least 60 seconds.
 - Works in the background: the service starts with your Mac and watches the temperature even when the app is closed.
@@ -80,7 +81,7 @@ Until the helper is installed, the app only shows the temperature and fan speed.
 1. Click the fan icon in the menu bar.
 2. Click **Enable fan control** and enter your administrator password.
 
-This installs the `fancontrold` background service, which runs as root and applies the settings from the window. If you rebuild the app, it will offer **Helper is outdated — update** on its own.
+This installs the `fancontrold` background service, which runs as root and applies the settings from the window. If you rebuild the app, it will offer **Helper is outdated — update** on its own. The same happens after you install a new release.
 
 To remove the service, click **Remove** in Settings: the fans immediately go back to macOS control.
 
@@ -100,8 +101,8 @@ FanControl.app (user)                  fancontrold (root, launchd)
 | `Daemon/main.swift`   | background service, also works as a command-line tool    |
 | `Shared/SMC.swift`    | talks to the SMC through IOKit: sensors and fans         |
 | `Shared/Config.swift` | shared settings and status format                        |
-| `Resources/`          | `Info.plist`, launchd service definition, icons          |
-| `Tools/`              | draw the app icons and the installer image background    |
+| `Resources/`          | `Info.plist`, launchd service definition, icon           |
+| `Tools/`              | draw the app icon and the installer image background     |
 
 The service logs to `/var/log/fancontrold.log`.
 
@@ -147,7 +148,8 @@ Apple doesn't officially allow fan control. The app writes directly to the SMC s
   - **Максимум** — вентиляторы постоянно работают на максимальных оборотах.
 - **Порог включения** (50–95 °C) и **обороты** в режиме «Авто» задаются двумя ползунками.
 - **Окно настроек** (кнопка «Настройки» внизу):
-  - прозрачность окна и сила Liquid Glass (macOS 26 и новее);
+  - прозрачность окна, а на macOS 26 и новее — ещё и сила Liquid Glass;
+  - состояние помощника, его установка и удаление;
   - язык интерфейса — английский (по умолчанию) или русский.
 - **Защита от «дёрганья»:** температура сглаживается за 10 секунд, а после включения вентиляторы работают минимум 60 секунд.
 - Управление работает в фоне: служба запускается вместе с Mac и следит за температурой, даже если приложение закрыто.
@@ -187,7 +189,7 @@ cd FanControl
 1. Нажмите на значок вентилятора в строке меню.
 2. Нажмите **Включить управление** (в английском интерфейсе — **Enable fan control**) и введите пароль администратора.
 
-После этого устанавливается фоновая служба `fancontrold`, которая работает с правами root и выполняет настройки из окна. Если вы пересоберёте приложение, оно само предложит **Помощник устарел — обновить**.
+После этого устанавливается фоновая служба `fancontrold`, которая работает с правами root и выполняет настройки из окна. Если вы пересоберёте приложение, оно само предложит **Помощник устарел — обновить**. То же произойдёт после установки нового релиза.
 
 Удалить службу можно кнопкой **Удалить** в настройках: вентиляторы сразу вернутся под управление macOS.
 
@@ -203,12 +205,12 @@ FanControl.app (пользователь)          fancontrold (root, launchd)
 
 | Папка / файл          | Назначение                                                   |
 | --------------------- | ------------------------------------------------------------ |
-| `App/`                | интерфейс на SwiftUI (`MenuBarExtra`), темы и переводы       |
+| `App/`                | интерфейс на SwiftUI (`MenuBarExtra`), оформление и переводы |
 | `Daemon/main.swift`   | фоновая служба, также работает как консольная утилита        |
 | `Shared/SMC.swift`    | работа с контроллером SMC через IOKit: датчики и вентиляторы |
 | `Shared/Config.swift` | общий формат настроек и статуса                              |
-| `Resources/`          | `Info.plist`, описание службы для launchd, иконки            |
-| `Tools/`              | рисуют иконки приложения и фон установочного образа          |
+| `Resources/`          | `Info.plist`, описание службы для launchd, иконка            |
+| `Tools/`              | рисуют иконку приложения и фон установочного образа          |
 
 Служба пишет журнал в `/var/log/fancontrold.log`.
 
