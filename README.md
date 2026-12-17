@@ -42,8 +42,10 @@ The app isn't signed with an Apple developer certificate, so macOS warns you on 
 - **Settings window** (Settings button at the bottom):
   - window transparency and, on macOS 26 and later, Liquid Glass strength;
   - helper status, with buttons to install or remove it;
+  - updates: a manual check and an install button;
   - interface language — English (default) or Russian.
 - **No flapping:** the temperature is smoothed over 10 seconds, and once the fans turn on they run for at least 60 seconds.
+- **Updates:** once a day the app asks GitHub for the latest release. When a newer one appears, a button shows up in the window; it downloads the installer, checks its SHA-256 and signature, replaces the app and restarts it. The only thing sent is a request to `api.github.com`.
 - Works in the background: the service starts with your Mac and watches the temperature even when the app is closed.
 
 ### Requirements
@@ -150,8 +152,10 @@ Apple doesn't officially allow fan control. The app writes directly to the SMC s
 - **Окно настроек** (кнопка «Настройки» внизу):
   - прозрачность окна, а на macOS 26 и новее — ещё и сила Liquid Glass;
   - состояние помощника, его установка и удаление;
+  - обновления: ручная проверка и кнопка установки;
   - язык интерфейса — английский (по умолчанию) или русский.
 - **Защита от «дёрганья»:** температура сглаживается за 10 секунд, а после включения вентиляторы работают минимум 60 секунд.
+- **Обновления:** раз в сутки приложение спрашивает у GitHub последний релиз. Если вышла новая версия, в окне появляется кнопка: она скачивает установщик, сверяет его SHA-256 и подпись, заменяет приложение и перезапускает его. Единственное, что уходит наружу, — запрос к `api.github.com`.
 - Управление работает в фоне: служба запускается вместе с Mac и следит за температурой, даже если приложение закрыто.
 
 ### Требования

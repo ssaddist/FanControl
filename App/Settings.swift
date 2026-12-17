@@ -29,6 +29,7 @@ final class SettingsWindow {
 
 struct SettingsView: View {
     @EnvironmentObject var model: FanModel
+    @ObservedObject private var updater = Updater.shared
 
     private let p = Palette.ember
     private var s: Strings { model.strings }
@@ -83,6 +84,22 @@ struct SettingsView: View {
                 }
             }
 
+            section(s.updates) {
+                Card {
+                    HStack {
+                        Text(updateStatus).font(.system(size: 13, weight: .medium))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        Button(updateAction) {
+                            updater.available == nil ? updater.check() : updater.install()
+                        }
+                        .buttonStyle(AccentButtonStyle(filled: updater.available != nil))
+                        .disabled(updater.state == .checking || updater.state == .installing)
+                    }
+                    .padding(16)
+                }
+            }
+
             section(s.language) {
                 Card {
                     ForEach(Array(AppLanguage.allCases.enumerated()), id: \.element) { index, lang in
@@ -112,6 +129,21 @@ struct SettingsView: View {
         .environment(\.strings, s)
         .environment(\.liquidGlass, model.liquidGlass)
         .preferredColorScheme(.dark)
+    }
+
+    private var updateStatus: String {
+        switch updater.state {
+        case .checking: return s.checking
+        case .installing: return s.updating
+        case .checkFailed: return s.checkFailed
+        case .installFailed: return s.installFailed
+        case .upToDate: return s.upToDate
+        case .idle: return updater.available.map { s.updateAvailable($0.version) } ?? s.updates
+        }
+    }
+
+    private var updateAction: String {
+        updater.available.map { s.updateTo($0.version) } ?? s.check
     }
 
     private var divider: some View { Rectangle().fill(p.cardStroke).frame(height: 1).padding(.horizontal, 16) }

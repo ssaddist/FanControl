@@ -4,6 +4,8 @@ import SwiftUI
 struct FanControlApp: App {
     @StateObject private var model = FanModel()
 
+    init() { Updater.shared.start() }
+
     var body: some Scene {
         MenuBarExtra {
             ContentView().environmentObject(model)

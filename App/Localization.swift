@@ -56,9 +56,19 @@ struct Strings {
     let notInstalled: String
     let install: String
     let working: String
+    let updates: String
+    let check: String
+    let checking: String
+    let upToDate: String
+    let checkFailed: String
+    let installFailed: String
+    let updatePrefix: String
+    let availablePrefix: String
 
     func cooling(_ rpm: Double) -> String { "\(coolingPrefix) · \(Int(rpm)) \(self.rpm)" }
     func threshold(_ t: Double) -> String { "\(thresholdPrefix) \(Int(t)) °C" }
+    func updateTo(_ v: String) -> String { "\(updatePrefix) \(v)" }
+    func updateAvailable(_ v: String) -> String { "\(availablePrefix) \(v)" }
     func fan(_ n: Int) -> String { "\(fanShort) \(n)" }
 
     static let en = Strings(
@@ -96,7 +106,15 @@ struct Strings {
         helper: "Helper",
         notInstalled: "Not installed",
         install: "Install",
-        working: "Working…"
+        working: "Working…",
+        updates: "Updates",
+        check: "Check",
+        checking: "Checking…",
+        upToDate: "You have the latest version",
+        checkFailed: "Couldn’t check for updates",
+        installFailed: "Update failed. Download it from GitHub.",
+        updatePrefix: "Update to",
+        availablePrefix: "Available:"
     )
 
     static let ru = Strings(
@@ -134,6 +152,14 @@ struct Strings {
         helper: "Помощник",
         notInstalled: "Не установлен",
         install: "Установить",
-        working: "Подождите…"
+        working: "Подождите…",
+        updates: "Обновления",
+        check: "Проверить",
+        checking: "Проверяем…",
+        upToDate: "Установлена последняя версия",
+        checkFailed: "Не удалось проверить обновления",
+        installFailed: "Не удалось обновить. Скачайте с GitHub.",
+        updatePrefix: "Обновить до",
+        availablePrefix: "Доступна версия"
     )
 }

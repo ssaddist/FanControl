@@ -3,6 +3,7 @@ import AppKit
 
 struct ContentView: View {
     @EnvironmentObject var model: FanModel
+    @ObservedObject private var updater = Updater.shared
 
     private let p = Palette.ember
     private var s: Strings { model.strings }
@@ -16,6 +17,12 @@ struct ContentView: View {
             Card { modeSection }
             if !model.helperRunning || model.helperOutdated || model.helperError != nil {
                 Card { helperSection }
+            }
+            if let release = updater.available {
+                Button(updater.state == .installing ? s.updating : s.updateTo(release.version), action: updater.install)
+                    .buttonStyle(AccentButtonStyle(filled: true))
+                    .disabled(updater.state == .installing)
+                    .frame(maxWidth: .infinity)
             }
             HStack(spacing: 8) {
                 FooterButton(title: s.settings, systemImage: "gearshape") { SettingsWindow.shared.show(model: model) }

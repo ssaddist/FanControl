@@ -34,7 +34,7 @@ swiftc -O Shared/*.swift Daemon/main.swift -framework IOKit \
 
 echo "→ приложение FanControl"
 swiftc -O -parse-as-library Shared/*.swift App/*.swift \
-  -framework IOKit -framework SwiftUI -framework AppKit \
+  -framework IOKit -framework SwiftUI -framework AppKit -framework CryptoKit \
   -target arm64-apple-macos13 \
   -o "$APP/Contents/MacOS/FanControl"
 
