@@ -1,27 +1,4 @@
 import SwiftUI
-import AppKit
-
-enum AppStyle: String, CaseIterable, Identifiable {
-    case ember, classic
-
-    var id: String { rawValue }
-
-    var iconResource: String {
-        switch self {
-        case .classic: return "AppIcon"
-        case .ember: return "AppIcon-Ember"
-        }
-    }
-
-    var icon: NSImage? { Bundle.main.image(forResource: iconResource) }
-
-    var palette: Palette {
-        switch self {
-        case .classic: return .classic
-        case .ember: return .ember
-        }
-    }
-}
 
 extension Color {
     init(hex: UInt32, opacity: Double = 1) {
@@ -34,116 +11,211 @@ extension Color {
 }
 
 struct Palette {
-    let style: AppStyle
-    let text: Color
-    let text2: Color
-    let text3: Color
-    let card: Color
-    let cardStroke: Color
-    let track: Color
-    let pickerBackground: Color
-    let accent: AnyShapeStyle
-    let accentColor: Color
-    let onAccent: Color
-    let secondaryTint: Color
-    let fanTint: Color
-    let barFill: AnyShapeStyle
-    let danger: Color
-    let glow: Bool
-    let numberDesign: Font.Design
-    let numberWeight: Font.Weight
-    let cardRadius: CGFloat
-    let controlRadius: CGFloat
-    let gaugeWidth: CGFloat
+    let background = Color(hex: 0x0B0B0C)
+    let text = Color(hex: 0xF4F3EF)
+    let text2 = Color(hex: 0xA1A1AA)
+    let text3 = Color(hex: 0x85858E)
+    let card = Color(hex: 0x141416)
+    let cardStroke = Color(hex: 0x242428)
+    let control = Color(hex: 0x1E1E22)
+    let track = Color.white.opacity(0.18)
+    let accent = Color(hex: 0xFF6B3D)
+    let onAccent = Color(hex: 0x1A0A04)
+    let warning = Color(hex: 0xF5B451)
+    let danger = Color(hex: 0xFF7A7A)
+    let windowRadius: CGFloat = 32
+    let windowInset: CGFloat = 14
+    var cardRadius: CGFloat { windowRadius - windowInset }
 
-    static let classic = Palette(
-        style: .classic,
-        text: .white,
-        text2: .white.opacity(0.7),
-        text3: .white.opacity(0.55),
-        card: .white.opacity(0.08),
-        cardStroke: .white.opacity(0.12),
-        track: .white.opacity(0.08),
-        pickerBackground: .black.opacity(0.2),
-        accent: AnyShapeStyle(LinearGradient(colors: [Color(red: 1.0, green: 0.36, blue: 0.62),
-                                                      Color(red: 0.98, green: 0.62, blue: 0.30)],
-                                             startPoint: .leading, endPoint: .trailing)),
-        accentColor: Color(red: 1.0, green: 0.4, blue: 0.6),
-        onAccent: .white,
-        secondaryTint: Color(red: 0.32, green: 0.86, blue: 0.98),
-        fanTint: Color(red: 0.32, green: 0.86, blue: 0.98),
-        barFill: AnyShapeStyle(LinearGradient(colors: [Color(red: 1.0, green: 0.36, blue: 0.62),
-                                                       Color(red: 0.98, green: 0.62, blue: 0.30)],
-                                              startPoint: .leading, endPoint: .trailing)),
-        danger: Color(red: 1, green: 0.6, blue: 0.6),
-        glow: true,
-        numberDesign: .rounded,
-        numberWeight: .bold,
-        cardRadius: 14,
-        controlRadius: 100,
-        gaugeWidth: 14
-    )
+    static let ember = Palette()
 
-    static let ember = Palette(
-        style: .ember,
-        text: Color(hex: 0xF4F3EF),
-        text2: Color(hex: 0xA1A1AA),
-        text3: Color(hex: 0x85858E),
-        card: Color(hex: 0x111113),
-        cardStroke: Color(hex: 0x232327),
-        track: Color(hex: 0x232327),
-        pickerBackground: Color(hex: 0x111113),
-        accent: AnyShapeStyle(Color(hex: 0xFF6B3D)),
-        accentColor: Color(hex: 0xFF6B3D),
-        onAccent: Color(hex: 0x1A0A04),
-        secondaryTint: Color(hex: 0xFF6B3D),
-        fanTint: Color(hex: 0xD4D4D8),
-        barFill: AnyShapeStyle(Color(hex: 0xF4F3EF)),
-        danger: Color(hex: 0xFF7A7A),
-        glow: false,
-        numberDesign: .monospaced,
-        numberWeight: .medium,
-        cardRadius: 12,
-        controlRadius: 8,
-        gaugeWidth: 10
-    )
-
-    func numberFont(_ size: CGFloat) -> Font {
-        .system(size: size, weight: numberWeight, design: numberDesign)
-    }
-
-    func label(_ size: CGFloat = 10) -> Font {
-        .system(size: size, weight: .semibold, design: style == .ember ? .monospaced : .default)
-    }
+    func number(_ size: CGFloat) -> Font { .system(size: size, weight: .medium, design: .monospaced) }
+    func label(_ size: CGFloat = 10) -> Font { .system(size: size, weight: .semibold, design: .monospaced) }
 }
 
-private struct PaletteKey: EnvironmentKey {
-    static let defaultValue = Palette.classic
-}
+private struct PaletteKey: EnvironmentKey { static let defaultValue = Palette.ember }
+private struct StringsKey: EnvironmentKey { static let defaultValue = Strings.en }
+private struct GlassKey: EnvironmentKey { static let defaultValue = 0.75 }
+private struct SurfaceOpacityKey: EnvironmentKey { static let defaultValue = 1.0 }
 
 extension EnvironmentValues {
     var palette: Palette {
         get { self[PaletteKey.self] }
         set { self[PaletteKey.self] = newValue }
     }
+    var strings: Strings {
+        get { self[StringsKey.self] }
+        set { self[StringsKey.self] = newValue }
+    }
+    var liquidGlass: Double {
+        get { self[GlassKey.self] }
+        set { self[GlassKey.self] = newValue }
+    }
+    var surfaceOpacity: Double {
+        get { self[SurfaceOpacityKey.self] }
+        set { self[SurfaceOpacityKey.self] = newValue }
+    }
 }
 
-struct StyleBackground: View {
-    let style: AppStyle
+struct Card<Content: View>: View {
+    @Environment(\.palette) private var p
+    @Environment(\.surfaceOpacity) private var opacity
+    @ViewBuilder let content: Content
 
     var body: some View {
-        switch style {
-        case .classic:
-            ZStack {
-                LinearGradient(colors: [Color(red: 0.20, green: 0.11, blue: 0.42),
-                                        Color(red: 0.33, green: 0.13, blue: 0.52),
-                                        Color(red: 0.55, green: 0.17, blue: 0.52)],
-                               startPoint: .top, endPoint: .bottom)
-                RadialGradient(colors: [Color(red: 0.95, green: 0.35, blue: 0.75).opacity(0.35), .clear],
-                               center: .init(x: 0.5, y: 0.28), startRadius: 10, endRadius: 220)
+        VStack(alignment: .leading, spacing: 0) { content }
+            .glassSurface(RoundedRectangle(cornerRadius: p.cardRadius, style: .continuous), fill: p.card.opacity(opacity))
+            .overlay(RoundedRectangle(cornerRadius: p.cardRadius, style: .continuous).strokeBorder(p.cardStroke))
+    }
+}
+
+struct SectionLabel: View {
+    let text: String
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        Text(text.uppercased()).font(p.label()).tracking(1.2).foregroundStyle(p.text3)
+    }
+}
+
+struct FooterButton: View {
+    let title: String
+    let systemImage: String
+    let action: () -> Void
+    @Environment(\.palette) private var p
+    @State private var hover = false
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(hover ? p.text : p.text2)
+                .frame(maxWidth: .infinity).frame(height: (p.windowRadius - p.windowInset) * 2)
+                .glassCapsule(fallback: hover ? p.control : p.card)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
+        .animation(.easeOut(duration: 0.15), value: hover)
+    }
+}
+
+struct LevelSlider: View {
+    let title: String
+    let value: Double
+    let range: ClosedRange<Double>
+    let step: Double
+    let onChange: (Double) -> Void
+    @Environment(\.palette) private var p
+
+    private let knob: CGFloat = 16
+
+    private func snap(_ v: Double) -> Double {
+        min(max((v / step).rounded() * step, range.lowerBound), range.upperBound)
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let travel = max(1, geo.size.width - knob)
+            let span = range.upperBound - range.lowerBound
+            let x = travel * CGFloat(min(max((value - range.lowerBound) / span, 0), 1))
+            ZStack(alignment: .leading) {
+                Capsule().fill(p.track).frame(height: 6)
+                Capsule().fill(p.accent).frame(width: x + knob / 2, height: 6)
+                Circle().fill(p.text).frame(width: knob, height: knob).offset(x: x)
             }
-        case .ember:
-            Color(hex: 0x0B0B0C)
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
+                onChange(snap(range.lowerBound + Double((drag.location.x - knob / 2) / travel) * span))
+            })
+        }
+        .frame(height: 20)
+        .keyboardFocusable()
+        .onMoveCommand { direction in
+            onChange(snap(value + (direction == .left || direction == .down ? -step : step)))
+        }
+        .accessibilityRepresentation {
+            Slider(value: Binding(get: { min(max(value, range.lowerBound), range.upperBound) }, set: onChange),
+                   in: range, step: step) { Text(title) }
+        }
+    }
+}
+
+struct AccentButtonStyle: ButtonStyle {
+    let filled: Bool
+    @Environment(\.palette) private var p
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(filled ? p.onAccent : p.text)
+            .padding(.horizontal, 16).padding(.vertical, 7)
+            .glassCapsule(fallback: filled ? p.accent : p.control, tint: filled ? p.accent : nil)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+extension View {
+    @ViewBuilder func keyboardFocusable() -> some View {
+        if #available(macOS 14, *) { focusable(interactions: .activate) } else { focusable() }
+    }
+
+    func glassCapsule(fallback: Color, tint: Color? = nil) -> some View {
+        glassSurface(Capsule(), fill: fallback, tint: tint)
+    }
+
+    func glassSurface<S: Shape>(_ shape: S, fill: Color, tint: Color? = nil) -> some View {
+        modifier(GlassSurface(shape: shape, fill: fill, tint: tint))
+    }
+}
+
+struct GlassSurface<S: Shape>: ViewModifier {
+    let shape: S
+    let fill: Color
+    let tint: Color?
+    @Environment(\.liquidGlass) private var amount
+
+    func body(content: Content) -> some View {
+        content.background {
+            ZStack {
+                if #available(macOS 26, *), amount > 0 {
+                    Color.clear.glassEffect(.regular.tint(tint), in: shape)
+                    shape.fill(fill.opacity(1 - amount))
+                } else {
+                    shape.fill(fill)
+                }
+            }
+        }
+    }
+}
+
+struct WindowRounder: NSViewRepresentable {
+    let radius: CGFloat
+
+    func makeNSView(context: Context) -> NSView { Probe(radius: radius) }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    final class Probe: NSView {
+        private let radius: CGFloat
+
+        init(radius: CGFloat) {
+            self.radius = radius
+            super.init(frame: .zero)
+        }
+
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window, let frameView = window.contentView?.superview else { return }
+            window.isOpaque = false
+            window.backgroundColor = .clear
+            frameView.wantsLayer = true
+            frameView.layer?.cornerRadius = radius
+            frameView.layer?.cornerCurve = .continuous
+            frameView.layer?.masksToBounds = true
+            window.invalidateShadow()
         }
     }
 }

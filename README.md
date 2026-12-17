@@ -39,8 +39,8 @@ The app isn't signed with an Apple developer certificate, so macOS warns you on 
   - **Auto** — above the threshold the fans spin up to the set speed (5100 rpm by default); once the CPU cools down by 5 °C, control returns to macOS;
   - **Max** — the fans run at full speed all the time.
 - **Turn-on threshold** (50–95 °C) and **fan speed** in Auto mode are set with two sliders.
-- **Settings window** (gear in the top right corner):
-  - theme — Ember, black and orange (default), or Classic purple; the app icon changes with the theme;
+- **Settings window** (Settings button at the bottom):
+  - window transparency and Liquid Glass amount (macOS 26 and later);
   - interface language — English (default) or Russian.
 - **No flapping:** the temperature is smoothed over 10 seconds, and once the fans turn on they run for at least 60 seconds.
 - Works in the background: the service starts with your Mac and watches the temperature even when the app is closed.
@@ -68,7 +68,7 @@ Other options:
 | ---------------------- | --------------------------------------------------------------------- |
 | `./build.sh`           | builds `build/FanControl.app` without installing it                   |
 | `./build.sh --install` | builds and installs it to Applications                                |
-| `./build.sh --icon`    | redraws both icons (`Tools/MakeIcon*.swift` → `Resources/*.icns`)     |
+| `./build.sh --icon`    | redraws the icon (`Tools/MakeIcon.swift` → `Resources/AppIcon.icns`)     |
 | `./build.sh --dmg`     | builds the installer image `build/FanControl-<version>.dmg`           |
 
 macOS opens an app you built yourself without any warnings.
@@ -82,7 +82,7 @@ Until the helper is installed, the app only shows the temperature and fan speed.
 
 This installs the `fancontrold` background service, which runs as root and applies the settings from the window. If you rebuild the app, it will offer **Helper is outdated — update** on its own.
 
-To remove the service, click **Remove** at the bottom of the window: the fans immediately go back to macOS control.
+To remove the service, click **Remove** in Settings: the fans immediately go back to macOS control.
 
 ### How it works
 
@@ -96,7 +96,7 @@ FanControl.app (user)                  fancontrold (root, launchd)
 
 | Folder / file         | Purpose                                                  |
 | --------------------- | -------------------------------------------------------- |
-| `App/`                | SwiftUI interface (`MenuBarExtra`), themes, translations |
+| `App/`                | SwiftUI interface (`MenuBarExtra`), appearance, translations |
 | `Daemon/main.swift`   | background service, also works as a command-line tool    |
 | `Shared/SMC.swift`    | talks to the SMC through IOKit: sensors and fans         |
 | `Shared/Config.swift` | shared settings and status format                        |
@@ -146,8 +146,8 @@ Apple doesn't officially allow fan control. The app writes directly to the SMC s
   - **Авто** — при температуре выше порога вентиляторы раскручиваются до заданных оборотов (по умолчанию 5100 об/мин), а когда процессор остынет на 5 °C, управление возвращается macOS;
   - **Максимум** — вентиляторы постоянно работают на максимальных оборотах.
 - **Порог включения** (50–95 °C) и **обороты** в режиме «Авто» задаются двумя ползунками.
-- **Окно настроек** (шестерёнка в правом верхнем углу):
-  - тема — чёрно-оранжевая (по умолчанию) или классическая фиолетовая, вместе с темой меняется иконка приложения;
+- **Окно настроек** (кнопка «Настройки» внизу):
+  - прозрачность окна и сила Liquid Glass (macOS 26 и новее);
   - язык интерфейса — английский (по умолчанию) или русский.
 - **Защита от «дёрганья»:** температура сглаживается за 10 секунд, а после включения вентиляторы работают минимум 60 секунд.
 - Управление работает в фоне: служба запускается вместе с Mac и следит за температурой, даже если приложение закрыто.
@@ -175,7 +175,7 @@ cd FanControl
 | ---------------------- | ------------------------------------------------------------------------ |
 | `./build.sh`           | собирает `build/FanControl.app`, ничего не устанавливая                  |
 | `./build.sh --install` | собирает и устанавливает в «Программы»                                   |
-| `./build.sh --icon`    | перерисовывает обе иконки (`Tools/MakeIcon*.swift` → `Resources/*.icns`) |
+| `./build.sh --icon`    | перерисовывает иконку (`Tools/MakeIcon.swift` → `Resources/AppIcon.icns`) |
 | `./build.sh --dmg`     | собирает установочный образ `build/FanControl-<версия>.dmg`              |
 
 Собранное у себя приложение macOS открывает без предупреждений.
@@ -189,7 +189,7 @@ cd FanControl
 
 После этого устанавливается фоновая служба `fancontrold`, которая работает с правами root и выполняет настройки из окна. Если вы пересоберёте приложение, оно само предложит **Помощник устарел — обновить**.
 
-Удалить службу можно кнопкой **Удалить** внизу окна: вентиляторы сразу вернутся под управление macOS.
+Удалить службу можно кнопкой **Удалить** в настройках: вентиляторы сразу вернутся под управление macOS.
 
 ### Как это устроено
 

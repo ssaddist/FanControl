@@ -20,12 +20,11 @@ final class FanModel: ObservableObject {
     @Published var config: FanConfig { didSet { if config != oldValue { scheduleSave() } } }
     @Published var helperOutdated = false
     @Published private(set) var isVisible = false
-    @Published var style: AppStyle {
-        didSet {
-            guard style != oldValue else { return }
-            UserDefaults.standard.set(style.rawValue, forKey: "appStyle")
-            applyIcon()
-        }
+    @Published var transparency: Double {
+        didSet { UserDefaults.standard.set(transparency, forKey: "transparency") }
+    }
+    @Published var liquidGlass: Double {
+        didSet { UserDefaults.standard.set(liquidGlass, forKey: "glassAmount") }
     }
     @Published var language: AppLanguage {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: "appLanguage") }
@@ -47,9 +46,10 @@ final class FanModel: ObservableObject {
 
     init() {
         config = FanConfig.load()
-        style = AppStyle(rawValue: UserDefaults.standard.string(forKey: "appStyle") ?? "") ?? .ember
+        let d = UserDefaults.standard
+        transparency = min(max(d.object(forKey: "transparency") as? Double ?? 0.12, 0), 0.5)
+        liquidGlass = min(max(d.object(forKey: "glassAmount") as? Double ?? 0.75, 0), 1)
         language = AppLanguage(rawValue: UserDefaults.standard.string(forKey: "appLanguage") ?? "") ?? .en
-        if style != .ember { DispatchQueue.main.async { self.applyIcon() } }
         schedule()
         refresh()
     }
@@ -71,12 +71,6 @@ final class FanModel: ObservableObject {
         t.tolerance = interval * 0.25
         RunLoop.main.add(t, forMode: .common)
         timer = t
-    }
-
-    private func applyIcon() {
-        let icon = style.icon
-        NSApp.applicationIconImage = icon
-        NSWorkspace.shared.setIcon(style == .ember ? nil : icon, forFile: Bundle.main.bundlePath, options: [])
     }
 
     func refresh() {

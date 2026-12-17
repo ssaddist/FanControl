@@ -47,22 +47,19 @@ struct Strings {
     let noHelperFiles: String
     let actionFailed: String
     let settings: String
-    let theme: String
+    let mode: String
     let language: String
-    let themeEmber: String
-    let themeClassic: String
+    let appearance: String
+    let transparency: String
     let version: String
+    let helper: String
+    let notInstalled: String
+    let install: String
+    let working: String
 
     func cooling(_ rpm: Double) -> String { "\(coolingPrefix) · \(Int(rpm)) \(self.rpm)" }
     func threshold(_ t: Double) -> String { "\(thresholdPrefix) \(Int(t)) °C" }
-    func fan(_ n: Int, upper: Bool) -> String { "\(upper ? fanShort.uppercased() : fanShort) \(n)" }
-
-    func styleName(_ style: AppStyle) -> String {
-        switch style {
-        case .ember: return themeEmber
-        case .classic: return themeClassic
-        }
-    }
+    func fan(_ n: Int) -> String { "\(fanShort) \(n)" }
 
     static let en = Strings(
         subtitle: "CPU cooling",
@@ -91,11 +88,15 @@ struct Strings {
         noHelperFiles: "Helper files are missing from the app bundle",
         actionFailed: "Couldn't complete the action",
         settings: "Settings",
-        theme: "Theme",
+        mode: "Mode",
         language: "Language",
-        themeEmber: "Ember",
-        themeClassic: "Classic",
-        version: "Version"
+        appearance: "Appearance",
+        transparency: "Transparency",
+        version: "Version",
+        helper: "Helper",
+        notInstalled: "Not installed",
+        install: "Install",
+        working: "Working…"
     )
 
     static let ru = Strings(
@@ -125,21 +126,14 @@ struct Strings {
         noHelperFiles: "В пакете приложения нет файлов помощника",
         actionFailed: "Не удалось выполнить",
         settings: "Настройки",
-        theme: "Тема",
+        mode: "Режим",
         language: "Язык",
-        themeEmber: "Чёрно-оранжевая",
-        themeClassic: "Классическая",
-        version: "Версия"
+        appearance: "Оформление",
+        transparency: "Прозрачность",
+        version: "Версия",
+        helper: "Помощник",
+        notInstalled: "Не установлен",
+        install: "Установить",
+        working: "Подождите…"
     )
-}
-
-private struct StringsKey: EnvironmentKey {
-    static let defaultValue = Strings.en
-}
-
-extension EnvironmentValues {
-    var strings: Strings {
-        get { self[StringsKey.self] }
-        set { self[StringsKey.self] = newValue }
-    }
 }

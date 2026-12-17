@@ -30,7 +30,7 @@ final class SettingsWindow {
 struct SettingsView: View {
     @EnvironmentObject var model: FanModel
 
-    private var p: Palette { model.style.palette }
+    private let p = Palette.ember
     private var s: Strings { model.strings }
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
@@ -39,7 +39,7 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(spacing: 12) {
-                if let icon = model.style.icon {
+                if let icon = NSApp.applicationIconImage {
                     Image(nsImage: icon).resizable().frame(width: 40, height: 40)
                 }
                 VStack(alignment: .leading, spacing: 2) {
@@ -48,102 +48,92 @@ struct SettingsView: View {
                 }
             }
 
-            section(s.theme) {
-                HStack(spacing: 12) {
-                    ForEach(AppStyle.allCases) { style in
-                        ThemeCard(style: style, title: s.styleName(style), selected: model.style == style) {
-                            model.style = style
-                        }
+            section(s.appearance) {
+                Card {
+                    sliderRow(s.transparency, value: model.transparency, range: 0...0.5) { model.transparency = $0 }
+                    if #available(macOS 26, *) {
+                        divider
+                        sliderRow("Liquid Glass", value: model.liquidGlass, range: 0...1) { model.liquidGlass = $0 }
                     }
                 }
             }
 
+            section(s.helper) {
+                Card {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            Circle().fill(model.helperRunning ? p.accent : p.text3).frame(width: 7, height: 7)
+                            Text(model.helperRunning ? s.helperActive : s.notInstalled).font(.system(size: 13, weight: .medium))
+                            Spacer()
+                            Button(model.busy ? s.working : (model.helperRunning ? s.remove : s.install)) {
+                                model.helperRunning ? model.uninstallHelper() : model.installHelper()
+                            }
+                            .buttonStyle(AccentButtonStyle(filled: !model.helperRunning))
+                            .disabled(model.busy)
+                            .help(model.helperRunning ? s.removeHelp : "")
+                        }
+                        Text(s.helperNeeded).font(.system(size: 11)).foregroundStyle(p.text3)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let err = model.helperError {
+                            Text(err).font(.system(size: 11)).foregroundStyle(p.danger)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(16)
+                }
+            }
+
             section(s.language) {
-                LanguagePicker(language: $model.language)
+                Card {
+                    ForEach(Array(AppLanguage.allCases.enumerated()), id: \.element) { index, lang in
+                        if index > 0 { divider }
+                        Button { model.language = lang } label: {
+                            HStack {
+                                Text(lang.nativeName).font(.system(size: 13, weight: .medium))
+                                Spacer()
+                                if model.language == lang {
+                                    Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(p.accent)
+                                }
+                            }
+                            .padding(.horizontal, 16).padding(.vertical, 12)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
         }
         .padding(.horizontal, 24)
         .padding(.top, 40)
         .padding(.bottom, 24)
-        .frame(width: 420, alignment: .leading)
+        .frame(width: 440, alignment: .leading)
         .foregroundStyle(p.text)
-        .background(StyleBackground(style: model.style).ignoresSafeArea())
-        .environment(\.palette, p)
+        .background(p.background.ignoresSafeArea())
         .environment(\.strings, s)
+        .environment(\.liquidGlass, model.liquidGlass)
         .preferredColorScheme(.dark)
-        .animation(.easeInOut(duration: 0.25), value: model.style)
+    }
+
+    private var divider: some View { Rectangle().fill(p.cardStroke).frame(height: 1).padding(.horizontal, 16) }
+
+    private func sliderRow(_ title: String, value: Double, range: ClosedRange<Double>,
+                           onChange: @escaping (Double) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.system(size: 13, weight: .medium))
+            HStack(spacing: 10) {
+                LevelSlider(title: title, value: value, range: range, step: 0.01, onChange: onChange)
+                Text("\(Int((value * 100).rounded()))%")
+                    .font(p.number(12)).monospacedDigit().foregroundStyle(p.text2)
+                    .frame(width: 40, alignment: .trailing)
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title.uppercased()).font(p.label(10)).tracking(1.2).foregroundStyle(p.text3)
+            SectionLabel(text: title).padding(.leading, 16)
             content()
         }
-    }
-}
-
-struct ThemeCard: View {
-    let style: AppStyle
-    let title: String
-    let selected: Bool
-    let action: () -> Void
-    @Environment(\.palette) private var p
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 10) {
-                ZStack {
-                    StyleBackground(style: style)
-                    if let icon = style.icon {
-                        Image(nsImage: icon).resizable().frame(width: 44, height: 44)
-                    }
-                }
-                .frame(height: 86)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(.white.opacity(0.08)))
-
-                HStack {
-                    Text(title).font(.system(size: 13, weight: .semibold))
-                    Spacer()
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 15))
-                        .foregroundStyle(selected ? p.accentColor : p.text3)
-                }
-            }
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: p.cardRadius + 2, style: .continuous).fill(p.card))
-            .overlay(RoundedRectangle(cornerRadius: p.cardRadius + 2, style: .continuous)
-                .stroke(selected ? p.accentColor : p.cardStroke, lineWidth: selected ? 2 : 1))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-struct LanguagePicker: View {
-    @Binding var language: AppLanguage
-    @Environment(\.palette) private var p
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(AppLanguage.allCases.enumerated()), id: \.element) { index, lang in
-                if index > 0 { Rectangle().fill(p.cardStroke).frame(height: 1).padding(.leading, 14) }
-                Button { language = lang } label: {
-                    HStack {
-                        Text(lang.nativeName).font(.system(size: 13, weight: .medium))
-                        Spacer()
-                        if language == lang {
-                            Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
-                                .foregroundStyle(p.accentColor)
-                        }
-                    }
-                    .padding(.horizontal, 14).padding(.vertical, 11)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .background(RoundedRectangle(cornerRadius: p.cardRadius, style: .continuous).fill(p.card))
-        .overlay(RoundedRectangle(cornerRadius: p.cardRadius, style: .continuous).stroke(p.cardStroke))
     }
 }
